@@ -1,0 +1,11 @@
+# Normalize text files to LF in the repository.
+* text=auto eol=lf
+
+# Binary formats.
+*.png binary
+*.pdf binary
+*.eps binary
+*.ps binary
+*.parquet binary
+*.pkl binary
+*.zip binary

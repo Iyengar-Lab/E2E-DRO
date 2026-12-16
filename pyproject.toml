@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "e2edro"
+version = "2.0.0"
+description = "Distributionally robust end-to-end (decision-focused) portfolio construction."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+authors = [{ name = "Giorgio Costa" }, { name = "Garud Iyengar" }]
+dependencies = [
+    "cvxpy>=1.9.4",
+    "cvxpylayers>=1.2,<1.3",
+    "joblib>=1.4",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "requests>=2.32",
+    "torch>=2.15.0",
+]
+
+[project.urls]
+Paper = "https://doi.org/10.1080/14697688.2023.2236148"
+arXiv = "https://arxiv.org/abs/2206.05134"
+Repository = "https://github.com/Iyengar-Lab/E2E-DRO"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+# CPU-only PyTorch on every platform: the code is built to run on CPUs.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["e2edro*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # Raised inside cvxpylayers' diffcp interface (numpy 2 copy semantics); harmless.
+    "ignore:__array__ implementation doesn't accept a copy keyword:DeprecationWarning",
+]
+markers = [
+    "data: uses the local data cache (data/), downloading from Tiingo/French if it is missing",
+]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src/e2edro", "experiments"]
+mypy_path = "src"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+strict_equality = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["joblib", "joblib.*"]  # ships no type information
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests", "experiments"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY", "ANN"]
+ignore = ["E501"]  # line length is handled by `ruff format`
